@@ -145,6 +145,7 @@ ${alternates}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/atom+xml" title="${esc(L.brand)} · Blog" href="${SITE}/${lang}/feed.xml" />
     <link rel="stylesheet" href="/styles.css?v=${CSS_HASH}" />
     ${head}
   </head>
@@ -191,6 +192,12 @@ function gitDate(file) {
     if (out) return out;
   } catch {}
   return new Date().toISOString().slice(0, 10);
+}
+// same, as a full ISO 8601 timestamp with offset (for dateModified); null if uncommitted
+function gitDateIso(file) {
+  try {
+    return execSync(`git log -1 --format=%cI -- "${file}"`, { encoding: "utf8" }).trim() || null;
+  } catch { return null; }
 }
 
 // ---- entity graph -------------------------------------------------------
@@ -239,9 +246,10 @@ function jsonLd(lang, meta, path, kind) {
   const page = { "@id": url, url, name: meta.title, description: meta.description || "", inLanguage: LANGS[lang].htmlLang, isPartOf: { "@id": SITE_ID } };
   if (kind === "Article" || kind === "BlogPosting") {
     Object.assign(page, { "@type": kind, headline: meta.title, author: { "@id": PERSON_ID }, publisher: { "@id": PERSON_ID }, mainEntityOfPage: url });
-    if (meta.date) page.datePublished = meta.date;
-    if (meta.updated) page.dateModified = meta.updated;
-    if (meta.cover) page.image = `${SITE}${meta.cover}`;
+    // ISO 8601 with Taiwan time zone (Google recommends a time zone on article dates)
+    if (meta.date) page.datePublished = `${meta.date}T00:00:00+08:00`;
+    if (meta.updatedIso || meta.updated) page.dateModified = meta.updatedIso || `${meta.updated}T00:00:00+08:00`;
+    if (meta.cover) page.image = coverImages(meta.cover);
     if (meta.tags) page.keywords = meta.tags.split(/[,，]\s*/).map((t) => t.trim()).filter(Boolean);
     if (meta.about) page.about = meta.about.split(/[,\s]+/).filter(Boolean).map((q) => ({ "@type": "Thing", name: ENTITIES[q] || q, sameAs: WD(q) }));
   } else if (kind === "ProfilePage") {
@@ -254,6 +262,16 @@ function jsonLd(lang, meta, path, kind) {
   graph.push(page);
   if (path) graph.push(breadcrumb(lang, path, meta));
   return `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}</script>`;
+}
+
+// cover image plus any uncropped aspect-ratio variants next to it in src/img:
+// /img/foo.jpg → also /img/foo-4x3.jpg, /img/foo-1x1.jpg, /img/foo-16x9.jpg when present
+// (Google's Article guidance asks for several aspect ratios)
+function coverImages(cover) {
+  const m = cover.match(/^\/img\/(.+)\.(jpe?g|png)$/i);
+  if (!m) return `${SITE}${cover}`;
+  const extra = ["16x9", "4x3", "1x1"].map((r) => `${m[1]}-${r}.${m[2]}`).filter((f) => existsSync(join("src", "img", f)));
+  return extra.length ? [`${SITE}${cover}`, ...extra.map((f) => `${SITE}/img/${f}`)] : `${SITE}${cover}`;
 }
 
 // width/height of a baseline or progressive JPEG (SOF0/SOF2 marker); null for anything else
@@ -297,7 +315,7 @@ function buildPage(lang, file) {
   const path = pathOf(lang, file);
   const { meta, body } = parseFrontmatter(readFileSync(file, "utf8"));
   const isArticle = /^(concepts|blog)\/.+/.test(path);
-  if (isArticle) meta.updated = gitDate(file);
+  if (isArticle) { meta.updated = gitDate(file); meta.updatedIso = gitDateIso(file); }
   const byline = (label) => `<span class="byline">${esc(label)}</span>`;
   const revised = lang === "zh" ? "最後修訂" : "Last revised";
   let main;
@@ -421,6 +439,41 @@ writeFileSync(join(OUT, "sitemap.xml"),
     const mod = p.updated ? `\n    <lastmod>${p.updated}</lastmod>` : "";
     return `  <url>\n    <loc>${SITE}${p.url}</loc>${mod}\n${alts}\n  </url>`;
   }).join("\n") + `\n</urlset>\n`);
+
+// Atom feed of blog posts per language (/zh/feed.xml, /en/feed.xml); Google also accepts a feed as a sitemap,
+// which helps new posts get discovered sooner
+for (const lang of Object.keys(LANGS)) {
+  const L = LANGS[lang];
+  const posts = readPosts(lang).filter((p) => p.date);
+  if (!posts.length) continue;
+  const entries = posts.map((p) => {
+    const slug = p.url.split("/").filter(Boolean).pop();
+    const file = join("content", lang, "blog", `${slug}.md`);
+    const published = `${p.date}T00:00:00+08:00`;
+    const updated = gitDateIso(file) || published;
+    return { p, published, updated: Date.parse(updated) > Date.parse(published) ? updated : published };
+  });
+  const feedUpdated = entries.map((e) => e.updated).sort((a, b) => Date.parse(a) - Date.parse(b)).pop();
+  const xml = `<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${L.htmlLang}">
+  <title>${esc(L.brand)} · Blog</title>
+  <link href="${SITE}/${lang}/blog/"/>
+  <link rel="self" href="${SITE}/${lang}/feed.xml"/>
+  <id>${SITE}/${lang}/blog/</id>
+  <updated>${feedUpdated}</updated>
+  <author><name>${esc(AUTHOR[lang])}</name><uri>${SITE}/${lang}/about/</uri></author>
+${entries.map(({ p, published, updated }) => `  <entry>
+    <title>${esc(p.title)}</title>
+    <link href="${SITE}${p.url}"/>
+    <id>${SITE}${p.url}</id>
+    <published>${published}</published>
+    <updated>${updated}</updated>
+    <summary>${esc(p.description || "")}</summary>
+  </entry>`).join("\n")}
+</feed>
+`;
+  writeFileSync(join(OUT, lang, "feed.xml"), xml);
+}
 
 console.log(`Built ${pages.length} pages → ${OUT}/`);
 for (const p of pages) console.log("  " + p.url);

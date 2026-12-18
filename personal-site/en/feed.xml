@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+  <title>Tsung-Ta Wu, MD · Blog</title>
+  <link href="https://tsungwu.tw/en/blog/"/>
+  <link rel="self" href="https://tsungwu.tw/en/feed.xml"/>
+  <id>https://tsungwu.tw/en/blog/</id>
+  <updated>2026-11-08T11:00:42+08:00</updated>
+  <author><name>Tsung-Ta Wu, MD</name><uri>https://tsungwu.tw/en/about/</uri></author>
+  <entry>
+    <title>“Mayor, Listen Up”: A Taipei Experiment in Citizen Participation</title>
+    <link href="https://tsungwu.tw/en/blog/mayor-listen-up/"/>
+    <id>https://tsungwu.tw/en/blog/mayor-listen-up/</id>
+    <published>2026-11-08T00:00:00+08:00</published>
+    <updated>2026-11-08T11:00:42+08:00</updated>
+    <summary>A Taipei mayoral campaign let residents queue up online and speak at pop-up soapbox events. This essay looks at how it connected everyday concerns with public conversation, and why follow-up matters most.</summary>
+  </entry>
+  <entry>
+    <title>How far away is fascism in Taiwan? When disagreement starts to look like betrayal</title>
+    <link href="https://tsungwu.tw/en/blog/how-far-is-fascism/"/>
+    <id>https://tsungwu.tw/en/blog/how-far-is-fascism/</id>
+    <published>2026-11-07T00:00:00+08:00</published>
+    <updated>2026-11-07T17:21:50+08:00</updated>
+    <summary>Fascism is not the same as a forceful leader or a party that pushes out its critics. It is a combination of national rebirth, hostility to pluralism and justified political violence. Keeping these apart helps us see authoritarian tendencies clearly without rushing to apply a label.</summary>
+  </entry>
+  <entry>
+    <title>Why does giving out free needles reduce harm? What Taiwan's data say</title>
+    <link href="https://tsungwu.tw/en/blog/harm-reduction-taiwan/"/>
+    <id>https://tsungwu.tw/en/blog/harm-reduction-taiwan/</id>
+    <published>2026-10-03T00:00:00+08:00</published>
+    <updated>2026-10-04T08:26:58+08:00</updated>
+    <summary>Taiwan began handing out sterile needles in 2005 and added methadone in 2006. New HIV diagnoses among people who inject drugs fell from about 2,400 in 2005 to 22 in 2021, with no sign of more heroin use. The needles worked as part of a package, and hepatitis C remains harder to stop.</summary>
+  </entry>
+  <entry>
+    <title>If Taipei has always voted KMT, how did Kao Yu-shu win?</title>
+    <link href="https://tsungwu.tw/en/blog/kao-yu-shu-taipei/"/>
+    <id>https://tsungwu.tw/en/blog/kao-yu-shu-taipei/</id>
+    <published>2026-09-13T00:00:00+08:00</published>
+    <updated>2026-09-13T15:18:40+08:00</updated>
+    <summary>In 1954 the independent Kao Yu-shu beat the Kuomintang's Wang Min-ning for mayor of Taipei; in 1964 he won again with a thousand student monitors holding flashlights over the ballot boxes. Then Taipei stopped electing its mayor. The city was never simply blue.</summary>
+  </entry>
+  <entry>
+    <title>Personal branding in the AI era: what did a one-day workshop actually teach me?</title>
+    <link href="https://tsungwu.tw/en/blog/2026-09-12-apex-workshop/"/>
+    <id>https://tsungwu.tw/en/blog/2026-09-12-apex-workshop/</id>
+    <published>2026-09-12T00:00:00+08:00</published>
+    <updated>2026-09-13T17:19:38+08:00</updated>
+    <summary>On 12 September 2026 I attended the APEX workshop on personal branding in the AI era. The website is only the most visible product. What I brought back is a way of working: understand the world a little more each day, record thoughts with little effort, and share them.</summary>
+  </entry>
+</feed>
