@@ -427,9 +427,7 @@ for (const lang of Object.keys(LANGS)) {
 // "/" is handled by the Pages Function in functions/index.js (language-aware 302); _redirects kept for future rules
 writeFileSync(
   join(OUT, "_redirects"),
-  "/_sub/qcdebriefing2606bjae/* /qcdebriefing2606bjae/:splat 301\n" +
-    // 臨時：雲嘉 HPI 演講 PDF 下載（2026-12-19），12/22 後可刪
-    "/hpi https://www.dropbox.com/scl/fi/k1v8v239fa8w9et958227/_-_2026-12-18.pdf?rlkey=isuq80r09gomhzeoiolnd02sp&dl=1 302\n",
+  "/_sub/qcdebriefing2606bjae/* /qcdebriefing2606bjae/:splat 301\n",
 );
 mkdirSync(join(OUT, "functions"), { recursive: true });
 for (const f of readdirSync("src/functions")) copyFileSync(join("src/functions", f), join(OUT, "functions", f));
